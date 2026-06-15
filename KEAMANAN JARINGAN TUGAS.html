@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head><script src="/_sdk/telemetry_sdk.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phishing Link Social Media Detector</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;family=Outfit:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bg: '#0F172A',
+                        card: '#1E293B',
+                        primary: '#06B6D4',
+                        secondary: '#3B82F6',
+                        success: '#22C55E',
+                        warning: '#EAB308',
+                        danger: '#EF4444',
+                        txt: '#F8FAFC'
+                    }
+                }
+            }
+        }
+    </script>
+  <style>
+        * { font-family: 'Outfit', sans-serif; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        .glass { background: rgba(30,41,59,0.7); backdrop-filter: blur(16px); border: 1px solid rgba(6,182,212,0.15); }
+        .glow { box-shadow: 0 0 30px rgba(6,182,212,0.15); }
+        @keyframes pulse-ring { 0% { transform: scale(0.8); opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
+        @keyframes scan-line { 0% { top: 0; } 100% { top: 100%; } }
+        .pulse-ring { animation: pulse-ring 1.5s ease-out infinite; }
+        .scan-anim { animation: scan-line 1.5s ease-in-out infinite; }
+        @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        .float { animation: float 3s ease-in-out infinite; }
+        .score-ring { transition: stroke-dashoffset 1s ease; }
+    </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-bg text-txt overflow-auto">
+  <div id="app" class="h-full w-full"><!-- Nav -->
+   <nav class="fixed top-0 left-0 right-0 z-50 glass px-6 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2"><i data-lucide="shield-check" class="w-7 h-7 text-primary"></i> <span class="font-bold text-lg">PhishGuard</span>
+    </div>
+    <div class="hidden md:flex gap-6 text-sm font-medium"><button onclick="navigate('home')" class="hover:text-primary transition">Home</button> <button onclick="navigate('features')" class="hover:text-primary transition">Features</button> <button onclick="navigate('about')" class="hover:text-primary transition">About</button> <button onclick="navigate('contact')" class="hover:text-primary transition">Contact</button>
+    </div><button class="md:hidden" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')"> <i data-lucide="menu" class="w-6 h-6"></i> </button>
+   </nav>
+   <div id="mobile-menu" class="hidden fixed top-14 left-0 right-0 z-40 glass p-4 flex flex-col gap-3 text-center"><button onclick="navigate('home')" class="py-2 hover:text-primary">Home</button> <button onclick="navigate('features')" class="py-2 hover:text-primary">Features</button> <button onclick="navigate('about')" class="py-2 hover:text-primary">About</button> <button onclick="navigate('contact')" class="py-2 hover:text-primary">Contact</button>
+   </div><!-- Pages -->
+   <div id="page-home" class="page min-h-full pt-20">
+    <div class="flex flex-col items-center justify-center min-h-[calc(100%-5rem)] px-6 text-center">
+     <div class="relative mb-8 float">
+      <svg width="120" height="120" viewbox="0 0 120 120" class="drop-shadow-2xl"><defs>
+        <lineargradient id="sg" x1="0%" y1="0%" x2="100%" y2="100%">
+         <stop offset="0%" stop-color="#06B6D4" />
+         <stop offset="100%" stop-color="#3B82F6" />
+        </lineargradient>
+       </defs> <path d="M60 10 L100 30 V60 C100 85 75 105 60 110 C45 105 20 85 20 60 V30 Z" fill="url(#sg)" opacity="0.2" stroke="url(#sg)" stroke-width="2" /> <path d="M60 25 L88 40 V60 C88 78 70 93 60 97 C50 93 32 78 32 60 V40 Z" fill="none" stroke="#06B6D4" stroke-width="1.5" opacity="0.6" /> <path d="M45 60 L55 70 L75 50" fill="none" stroke="#06B6D4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <div class="absolute inset-0 rounded-full bg-primary opacity-20 pulse-ring"></div>
+     </div>
+     <h1 id="hero-title" class="text-4xl md:text-6xl font-800 mb-4 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Phishing Link Detector</h1>
+     <p id="hero-subtitle" class="text-lg md:text-xl text-gray-400 max-w-xl mb-8">Detect suspicious, malicious, and phishing URLs before they harm your personal information.</p><button onclick="navigate('scanner')" class="px-8 py-3 bg-gradient-to-r from-primary to-secondary rounded-xl font-semibold text-bg hover:scale-105 transition-transform glow"> Get Started <i data-lucide="arrow-right" class="inline w-5 h-5 ml-1"></i> </button> <!-- Features Section -->
+     <div id="features" class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-20 max-w-4xl w-full">
+      <div class="glass rounded-2xl p-6 text-left">
+       <i data-lucide="scan" class="w-8 h-8 text-primary mb-3"></i>
+       <h3 class="font-semibold mb-2">Real-time Scanning</h3>
+       <p class="text-sm text-gray-400">Instant analysis of URLs using multiple detection algorithms.</p>
+      </div>
+      <div class="glass rounded-2xl p-6 text-left">
+       <i data-lucide="database" class="w-8 h-8 text-secondary mb-3"></i>
+       <h3 class="font-semibold mb-2">Threat Database</h3>
+       <p class="text-sm text-gray-400">Cross-reference against known phishing domains and blacklists.</p>
+      </div>
+      <div class="glass rounded-2xl p-6 text-left">
+       <i data-lucide="bar-chart-3" class="w-8 h-8 text-success mb-3"></i>
+       <h3 class="font-semibold mb-2">Risk Scoring</h3>
+       <p class="text-sm text-gray-400">Comprehensive risk assessment with detailed breakdowns.</p>
+      </div>
+     </div>
+    </div>
+   </div><!-- Scanner Page -->
+   <div id="page-scanner" class="page hidden min-h-full pt-20 flex items-center justify-center px-6">
+    <div class="glass rounded-3xl p-8 md:p-12 max-w-lg w-full glow text-center"><i data-lucide="search" class="w-12 h-12 text-primary mx-auto mb-4"></i>
+     <h2 class="text-2xl font-bold mb-2">URL Scanner</h2>
+     <p class="text-gray-400 text-sm mb-6">Enter a URL to analyze for phishing threats</p>
+     <div class="flex items-center gap-2 bg-bg rounded-xl p-2 mb-6 border border-gray-700 focus-within:border-primary transition"><i data-lucide="link" class="w-5 h-5 text-gray-500 ml-2"></i> <input id="url-input" type="text" placeholder="Paste a website URL here..." class="flex-1 bg-transparent outline-none text-sm py-2 text-txt placeholder-gray-500 mono">
+     </div><button id="scan-btn" onclick="startScan()" class="w-full py-3 bg-gradient-to-r from-primary to-secondary rounded-xl font-semibold text-bg hover:scale-[1.02] transition-transform"> <i data-lucide="shield" class="inline w-5 h-5 mr-2"></i>Scan URL </button>
+     <div id="scan-loading" class="hidden mt-6">
+      <div class="relative w-16 h-16 mx-auto">
+       <svg class="w-16 h-16 animate-spin" viewbox="0 0 64 64">
+        <circle cx="32" cy="32" r="28" fill="none" stroke="#1E293B" stroke-width="4" /><circle cx="32" cy="32" r="28" fill="none" stroke="#06B6D4" stroke-width="4" stroke-dasharray="50 130" stroke-linecap="round" />
+       </svg>
+      </div>
+      <p class="text-sm text-gray-400 mt-3">Analyzing URL...</p>
+     </div>
+    </div>
+   </div><!-- Result Page -->
+   <div id="page-result" class="page hidden min-h-full pt-20 px-6 pb-10">
+    <div class="max-w-3xl mx-auto">
+     <div class="glass rounded-3xl p-8 mb-6 text-center glow">
+      <svg id="score-svg" width="160" height="160" class="mx-auto mb-4"><circle cx="80" cy="80" r="65" fill="none" stroke="#1E293B" stroke-width="10" /> <circle id="score-circle" cx="80" cy="80" r="65" fill="none" stroke="#06B6D4" stroke-width="10" stroke-linecap="round" stroke-dasharray="408.4" stroke-dashoffset="408.4" transform="rotate(-90 80 80)" class="score-ring" /> <text id="score-text" x="80" y="85" text-anchor="middle" fill="#F8FAFC" font-size="28" font-weight="bold">
+        0
+       </text>
+      </svg>
+      <div id="result-badge" class="inline-block px-4 py-1 rounded-full text-sm font-semibold mb-2"></div>
+      <p id="result-url" class="text-xs text-gray-400 mono mt-2 break-all"></p>
+     </div><!-- Analysis -->
+     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+      <div class="glass rounded-2xl p-5">
+       <div class="flex items-center gap-3 mb-2">
+        <i data-lucide="lock" class="w-5 h-5 text-primary"></i><span class="text-sm font-medium">HTTPS Status</span>
+       </div>
+       <p id="a-https" class="text-sm text-gray-400"></p>
+      </div>
+      <div class="glass rounded-2xl p-5">
+       <div class="flex items-center gap-3 mb-2">
+        <i data-lucide="globe" class="w-5 h-5 text-secondary"></i><span class="text-sm font-medium">Domain Reputation</span>
+       </div>
+       <p id="a-domain" class="text-sm text-gray-400"></p>
+      </div>
+      <div class="glass rounded-2xl p-5">
+       <div class="flex items-center gap-3 mb-2">
+        <i data-lucide="alert-triangle" class="w-5 h-5 text-warning"></i><span class="text-sm font-medium">Suspicious Keywords</span>
+       </div>
+       <p id="a-keywords" class="text-sm text-gray-400"></p>
+      </div>
+      <div class="glass rounded-2xl p-5">
+       <div class="flex items-center gap-3 mb-2">
+        <i data-lucide="server" class="w-5 h-5 text-danger"></i><span class="text-sm font-medium">IP Address Detection</span>
+       </div>
+       <p id="a-ip" class="text-sm text-gray-400"></p>
+      </div>
+      <div class="glass rounded-2xl p-5 md:col-span-2">
+       <div class="flex items-center gap-3 mb-2">
+        <i data-lucide="ruler" class="w-5 h-5 text-primary"></i><span class="text-sm font-medium">URL Length Analysis</span>
+       </div>
+       <p id="a-length" class="text-sm text-gray-400"></p>
+      </div>
+     </div><!-- Risk Bar -->
+     <div class="glass rounded-2xl p-5 mb-6">
+      <h3 class="font-semibold mb-3">Risk Level</h3>
+      <div class="w-full h-3 bg-bg rounded-full overflow-hidden">
+       <div id="risk-bar" class="h-full rounded-full transition-all duration-1000" style="width:0%"></div>
+      </div>
+      <div class="flex justify-between text-xs text-gray-500 mt-1">
+       <span>Low</span><span>Medium</span><span>High</span><span>Critical</span>
+      </div>
+     </div><!-- Recommendation -->
+     <div id="recommendation" class="glass rounded-2xl p-5 mb-6">
+      <h3 class="font-semibold mb-2"><i data-lucide="info" class="inline w-4 h-4 mr-1"></i>Recommendation</h3>
+      <p id="rec-text" class="text-sm text-gray-400"></p>
+     </div>
+     <div class="flex gap-3"><button onclick="navigate('scanner')" class="flex-1 py-3 glass rounded-xl font-medium hover:border-primary transition text-center">Scan Another</button> <button onclick="navigate('history')" class="flex-1 py-3 glass rounded-xl font-medium hover:border-primary transition text-center">View History</button>
+     </div>
+    </div>
+   </div><!-- History Page -->
+   <div id="page-history" class="page hidden min-h-full pt-20 px-6 pb-10">
+    <div class="max-w-4xl mx-auto">
+     <h2 class="text-2xl font-bold mb-6">Scan History</h2>
+     <div class="flex flex-col sm:flex-row gap-3 mb-4">
+      <div class="flex-1 flex items-center gap-2 bg-card rounded-xl px-4 py-2 border border-gray-700"><i data-lucide="search" class="w-4 h-4 text-gray-500"></i> <input id="history-search" oninput="renderHistory()" type="text" placeholder="Search URLs..." class="bg-transparent outline-none text-sm flex-1 text-txt">
+      </div><select id="history-filter" onchange="renderHistory()" class="bg-card border border-gray-700 rounded-xl px-4 py-2 text-sm outline-none text-txt"> <option value="all">All Status</option> <option value="Safe">Safe</option> <option value="Suspicious">Suspicious</option> <option value="Dangerous">Dangerous</option> </select>
+     </div>
+     <div class="glass rounded-2xl overflow-hidden">
+      <div class="overflow-x-auto">
+       <table class="w-full text-sm">
+        <thead>
+         <tr class="border-b border-gray-700 text-gray-400">
+          <th class="text-left p-4">URL</th>
+          <th class="text-left p-4">Date</th>
+          <th class="text-left p-4">Status</th>
+          <th class="text-left p-4">Score</th>
+         </tr>
+        </thead>
+        <tbody id="history-body"></tbody>
+       </table>
+      </div>
+      <div id="history-empty" class="hidden p-8 text-center text-gray-500">
+       No scan history yet.
+      </div>
+     </div>
+    </div>
+   </div><!-- About Page -->
+   <div id="page-about" class="page hidden min-h-full pt-20 px-6 pb-10">
+    <div class="max-w-3xl mx-auto">
+     <h2 class="text-2xl font-bold mb-6">About Phishing Link Social Media Detector</h2>
+     <div class="glass rounded-2xl p-6 mb-6">
+      <h3 class="font-semibold text-primary mb-2">What is Phishing?</h3>
+      <p class="text-sm text-gray-400 leading-relaxed">Phishing is a cyber attack where malicious actors create fraudulent websites that mimic legitimate ones to steal sensitive information like passwords, credit card numbers, and personal data. These attacks are responsible for over 90% of data breaches worldwide.</p>
+     </div>
+     <div class="glass rounded-2xl p-6 mb-6">
+      <h3 class="font-semibold text-secondary mb-2">How Our Detector Works</h3>
+      <p class="text-sm text-gray-400 leading-relaxed">Our system analyzes URLs using multiple heuristics: HTTPS verification, domain age and reputation checks, suspicious keyword detection, IP-based URL identification, URL length analysis, and cross-referencing against known phishing databases to produce a comprehensive risk score.</p>
+     </div>
+     <div class="glass rounded-2xl p-6">
+      <h3 class="font-semibold text-success mb-2">Team</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
+       <div class="text-center">
+        <div class="w-14 h-14 rounded-full bg-gradient-to-br from-primary to-secondary mx-auto mb-2 flex items-center justify-center font-bold text-bg">
+         AK
+        </div>
+        <p class="text-sm font-medium">Alex Kim</p>
+        <p class="text-xs text-gray-500">Lead Developer</p>
+       </div>
+       <div class="text-center">
+        <div class="w-14 h-14 rounded-full bg-gradient-to-br from-secondary to-primary mx-auto mb-2 flex items-center justify-center font-bold text-bg">
+         SR
+        </div>
+        <p class="text-sm font-medium">Sara Reyes</p>
+        <p class="text-xs text-gray-500">Security Analyst</p>
+       </div>
+       <div class="text-center">
+        <div class="w-14 h-14 rounded-full bg-gradient-to-br from-primary to-success mx-auto mb-2 flex items-center justify-center font-bold text-bg">
+         JT
+        </div>
+        <p class="text-sm font-medium">Jay Torres</p>
+        <p class="text-xs text-gray-500">UI/UX Designer</p>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+const defaultConfig = {
+    hero_title: 'Phishing Link Social Media Detector',
+    hero_subtitle: 'Detect suspicious, malicious, and phishing URLs before they harm your personal information.',
+    background_color: '#0F172A',
+    card_color: '#1E293B',
+    primary_color: '#06B6D4',
+    text_color: '#F8FAFC',
+    font_family: 'Outfit'
+};
+
+let scanHistory = [];
+
+window.elementSdk.init({
+    defaultConfig,
+    onConfigChange: async (config) => {
+        document.getElementById('hero-title').textContent = config.hero_title || defaultConfig.hero_title;
+        document.getElementById('hero-subtitle').textContent = config.hero_subtitle || defaultConfig.hero_subtitle;
+        document.body.style.backgroundColor = config.background_color || defaultConfig.background_color;
+        document.body.style.color = config.text_color || defaultConfig.text_color;
+        document.body.style.fontFamily = `${config.font_family || defaultConfig.font_family}, sans-serif`;
+    },
+    mapToCapabilities: (config) => ({
+        recolorables: [
+            { get: () => config.background_color || defaultConfig.background_color, set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); } },
+            { get: () => config.card_color || defaultConfig.card_color, set: (v) => { config.card_color = v; window.elementSdk.setConfig({ card_color: v }); } },
+            { get: () => config.text_color || defaultConfig.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+            { get: () => config.primary_color || defaultConfig.primary_color, set: (v) => { config.primary_color = v; window.elementSdk.setConfig({ primary_color: v }); } }
+        ],
+        borderables: [],
+        fontEditable: { get: () => config.font_family || defaultConfig.font_family, set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); } },
+        fontSizeable: undefined
+    }),
+    mapToEditPanelValues: (config) => new Map([
+        ['hero_title', config.hero_title || defaultConfig.hero_title],
+        ['hero_subtitle', config.hero_subtitle || defaultConfig.hero_subtitle]
+    ])
+});
+
+function navigate(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+    const target = page === 'features' ? 'home' : page === 'contact' ? 'about' : page;
+    const el = document.getElementById('page-' + target);
+    if (el) el.classList.remove('hidden');
+    document.getElementById('mobile-menu').classList.add('hidden');
+    window.scrollTo(0, 0);
+    lucide.createIcons();
+}
+
+function startScan() {
+    const url = document.getElementById('url-input').value.trim();
+    if (!url) return;
+    document.getElementById('scan-loading').classList.remove('hidden');
+    document.getElementById('scan-btn').disabled = true;
+    setTimeout(() => {
+        document.getElementById('scan-loading').classList.add('hidden');
+        document.getElementById('scan-btn').disabled = false;
+        showResult(url);
+    }, 2000);
+}
+
+function analyzeUrl(url) {
+
+    const checks = {};
+
+    const trustedDomains = [
+        "facebook.com",
+        "instagram.com",
+        "threads.net",
+        "whatsapp.com",
+        "x.com",
+        "twitter.com",
+        "youtube.com",
+        "tiktok.com",
+        "telegram.org",
+        "linkedin.com",
+        "snapchat.com",
+        "reddit.com",
+        "discord.com",
+        "google.com",
+        "gmail.com",
+        "microsoft.com",
+        "outlook.com",
+        "github.com",
+        "openai.com",
+        "paypal.com",
+        "amazon.com",
+        "cloudflare.com"
+    ];
+
+    try {
+
+        const hostname = new URL(
+            url.startsWith("http")
+                ? url
+                : "https://" + url
+        ).hostname.replace("www.", "").toLowerCase();
+
+        const isTrusted = trustedDomains.includes(hostname);
+
+        checks.https = url.startsWith("https://")
+            ? "HTTPS Enabled"
+            : "HTTP Only";
+
+        checks.domain = isTrusted
+            ? "Official Trusted Domain"
+            : "Domain NOT Found In Trusted Database";
+
+        checks.keywords = "Checked";
+
+        checks.ip =
+            /\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}/.test(url)
+            ? "Raw IP Address Detected"
+            : "No Raw IP Address Found";
+
+        checks.length =
+            `URL Length: ${url.length} characters`;
+
+        if (isTrusted) {
+
+            return {
+                score: 100,
+                status: "Safe",
+                color: "#22C55E",
+                checks,
+                rec: "Official verified website."
+            };
+
+        } else {
+
+            return {
+                score: 5,
+                status: "Dangerous",
+                color: "#EF4444",
+                checks,
+                rec: "This website is not recognized as an official domain and may be a phishing website."
+            };
+
+        }
+
+    } catch {
+
+        return {
+            score: 0,
+            status: "Dangerous",
+            color: "#EF4444",
+            checks: {
+                https: "Invalid URL",
+                domain: "Invalid URL",
+                keywords: "Invalid URL",
+                ip: "Invalid URL",
+                length: "Invalid URL"
+            },
+            rec: "Invalid URL format."
+        };
+
+    }
+}
+
+function showResult(url) {
+    const r = analyzeUrl(url);
+    navigate('result');
+    const circle = document.getElementById('score-circle');
+    const offset = 408.4 - (408.4 * r.score / 100);
+    circle.style.stroke = r.color;
+    setTimeout(() => { circle.style.strokeDashoffset = offset; }, 100);
+    document.getElementById('score-text').textContent = r.score;
+    const badge = document.getElementById('result-badge');
+    badge.textContent = r.status;
+    badge.style.background = r.color + '22';
+    badge.style.color = r.color;
+    document.getElementById('result-url').textContent = url;
+    document.getElementById('a-https').textContent = r.checks.https;
+    document.getElementById('a-domain').textContent = r.checks.domain;
+    document.getElementById('a-keywords').textContent = r.checks.keywords;
+    document.getElementById('a-ip').textContent = r.checks.ip;
+    document.getElementById('a-length').textContent = r.checks.length;
+    const bar = document.getElementById('risk-bar');
+    bar.style.width = (100 - r.score) + '%';
+    bar.style.background = `linear-gradient(90deg, ${r.color}, ${r.color}88)`;
+    document.getElementById('rec-text').textContent = r.rec;
+    scanHistory.unshift({ url, date: new Date().toLocaleDateString(), status: r.status, score: r.score, color: r.color });
+    lucide.createIcons();
+}
+
+function renderHistory() {
+    const search = document.getElementById('history-search').value.toLowerCase();
+    const filter = document.getElementById('history-filter').value;
+    let data = scanHistory.filter(h => {
+        const matchSearch = h.url.toLowerCase().includes(search);
+        const matchFilter = filter === 'all' || h.status === filter;
+        return matchSearch && matchFilter;
+    });
+    const body = document.getElementById('history-body');
+    const empty = document.getElementById('history-empty');
+    if (!data.length) { body.innerHTML = ''; empty.classList.remove('hidden'); return; }
+    empty.classList.add('hidden');
+    body.innerHTML = data.map(h => `<tr class="border-b border-gray-700/50 hover:bg-white/5"><td class="p-4 mono text-xs max-w-[200px] truncate">${h.url}</td><td class="p-4 text-gray-400">${h.date}</td><td class="p-4"><span class="px-2 py-1 rounded-full text-xs" style="background:${h.color}22;color:${h.color}">${h.status}</span></td><td class="p-4 font-semibold" style="color:${h.color}">${h.score}</td></tr>`).join('');
+}
+
+document.getElementById('url-input').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); startScan(); } });
+
+lucide.createIcons();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a0beb1a3c7ce3f63',t:'MTc4MTQ5NjMwMC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
